@@ -1,0 +1,48 @@
+:root { --accent: #f44336; --text: #111; --muted: #6b6b6b; --line: #e6e6e6; --bg: #f5f5f5;
+  --ok: #1b7f3b; --ok-bg: #e8f5ec; --bad: #b3261e; --bad-bg: #fdecea; --warn: #8a5a00; --warn-bg: #fff4d6; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); line-height: 1.5; }
+.top { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }
+.brand__mark { width: 18px; height: 18px; background: var(--accent); display: inline-block; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+footer.site { text-align: center; color: var(--muted); font-size: 12px; padding: 16px; }
+h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; font-weight: 600; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.finder { display: flex; gap: 8px; flex-wrap: wrap; }
+.finder input { flex: 1 1 220px; font: inherit; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; padding: 12px 14px; border: 1px solid #cfcfcf; border-radius: 8px; }
+button, .btn { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 8px; border: 0; cursor: pointer; background: var(--accent); color: #fff; text-decoration: none; display: inline-block; }
+button.secondary, .btn.secondary { background: #fff; color: var(--text); border: 1px solid #cfcfcf; }
+button[disabled] { opacity: .45; cursor: not-allowed; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+.status { display: flex; gap: 12px; align-items: flex-start; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid transparent; }
+.status__icon { font-size: 22px; line-height: 1.2; }
+.status__title { font-weight: 600; }
+.status__text { font-size: 14px; }
+.status--valid { background: var(--ok-bg); color: var(--ok); border-color: #bfe2c9; }
+.status--revoked { background: var(--bad-bg); color: var(--bad); border-color: #f3c3bf; }
+.status--superseded { background: var(--warn-bg); color: var(--warn); border-color: #f1dc9a; }
+.status a { color: inherit; font-weight: 600; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+
+/* certificate preview: the A4 sheet is scaled down to fit narrow screens */
+.cert-viewport { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.cert-scaler { width: 210mm; transform-origin: top left; position: relative; }
+.cert-scaler.revoked::after { content: "ВІДКЛИКАНО · REVOKED"; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-24deg);
+  font-size: 54pt; font-weight: 700; color: rgba(179, 38, 30, .28); border: 6px solid rgba(179, 38, 30, .28); padding: 4mm 8mm; white-space: nowrap; pointer-events: none; }
+.cert-scaler .cert { margin: 0; }
+
+.loading { color: var(--muted); padding: 40px 0; text-align: center; }
+
+@media print {
+  body { background: #fff; }
+  .top, footer.site, .status, .actions, .hint { display: none !important; }
+  .wrap { max-width: none; padding: 0; margin: 0; }
+  .cert-viewport { border: 0; box-shadow: none; border-radius: 0; height: auto !important; overflow: visible; }
+  .cert-scaler { transform: none !important; }
+}

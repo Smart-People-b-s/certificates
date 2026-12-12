@@ -172,3 +172,5 @@ supabase/.temp/
 supabase/.branches/
 *.pem
 *.key
+_site/
+dev/__pycache__/

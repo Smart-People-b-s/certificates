@@ -18,3 +18,10 @@ npm run preview      # збирає dev/out/*.html, *.png, *.pdf (потрібн
 ## Репозиторій публічний
 
 Тут лише код, макет і документація. **Ніколи не додавайте** персональні дані випускників, списки (CSV/XLSX), резервні копії, паролі чи ключі `service_role`. Реальні дані живуть тільки в базі даних. `.gitignore` блокує типові випадки, але остаточна відповідальність на тому, хто комітить.
+
+## Public verification page
+
+- `site/` — static page (GitHub Pages), `src/` — shared certificate renderer, `assets/fonts` — fonts.
+- `bash scripts/assemble-site.sh` builds `_site/`; the workflow `.github/workflows/pages.yml` publishes it.
+- Local test with a mocked database: `bash scripts/assemble-site.sh && python3 dev/test-site.py`.
+- `site/config.js` holds only the public URL and the **publishable** key. Never put a secret/service_role key anywhere in this repo.
