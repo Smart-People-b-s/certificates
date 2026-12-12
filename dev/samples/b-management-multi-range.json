@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "R3HW-5NFC-8VJE",
+  "issued_on": "2026-07-31",
+  "status": "valid",
+  "verify_url": "https://cert.smartpeople.ua/R3HW-5NFC-8VJE",
+  "template": { "key": "standard", "version": 1, "theme": "smartpeople" },
+  "partner_logos": [],
+  "uk": {
+    "intro": "Цей сертифікат засвідчує, що",
+    "name": "ПЕТРО ЛУКʼЯНЕНКО",
+    "action_lines": ["завершив навчання", "на програмі управлінського розвитку"],
+    "program_lines": ["Літня школа управління продажем"],
+    "period": "2–3, 30–31 ЛИПНЯ 2026",
+    "city": "РІВНЕ"
+  },
+  "en": {
+    "intro": "This is to certify that",
+    "name": "PETRO LUKIANENKO",
+    "action_lines": ["has completed the", "management development program"],
+    "program_lines": ["Summer Sales Management School"],
+    "period": "JULY 2-3 and 30-31, 2026",
+    "city": "RIVNE"
+  },
+  "signers": [
+    { "name_en": "Olena Shevchenko", "title_en": "CEO Smart People Business School", "display": "en" },
+    { "name_en": "Maksym Sample", "title_en": "Sales expert", "display": "en" }
+  ]
+}

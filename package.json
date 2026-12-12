@@ -1,0 +1,8 @@
+{
+  "name": "certificates",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node dev/build-preview.mjs && python3 dev/shoot.py"
+  }
+}

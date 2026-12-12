@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "Q9XD-2LMT-6BKP",
+  "issued_on": "2026-06-30",
+  "status": "valid",
+  "verify_url": "https://cert.smartpeople.ua/Q9XD-2LMT-6BKP",
+  "template": { "key": "standard", "version": 1, "theme": "smartpeople" },
+  "partner_logos": [],
+  "uk": {
+    "intro": "Цей сертифікат засвідчує, що",
+    "name": "ОЛЕНА КОВАЛЕНКО",
+    "action_lines": ["завершила навчання", "на програмі управлінського розвитку"],
+    "program_lines": ["Школа управління меблевим бізнесом"],
+    "period": "ЛЮТИЙ — ЧЕРВЕНЬ 2026",
+    "city": "РІВНЕ"
+  },
+  "en": {
+    "intro": "This is to certify that",
+    "name": "OLENA KOVALENKO",
+    "action_lines": ["has completed the", "management development program"],
+    "program_lines": ["Furniture Business Management School"],
+    "period": "FEBRUARY — JUNE 2026",
+    "city": "RIVNE"
+  },
+  "signers": [
+    { "name_en": "Olena Shevchenko", "title_en": "CEO Smart People Business School", "display": "en" }
+  ]
+}

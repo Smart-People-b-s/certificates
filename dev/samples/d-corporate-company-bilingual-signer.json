@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "W2TB-7GKN-4YQA",
+  "issued_on": "2026-12-05",
+  "status": "valid",
+  "verify_url": "https://cert.smartpeople.ua/W2TB-7GKN-4YQA",
+  "template": { "key": "standard", "version": 1, "theme": "smartpeople" },
+  "partner_logos": [],
+  "uk": {
+    "intro": "Цей сертифікат засвідчує, що",
+    "name": "ВАДИМ ПЕТРЕНКО",
+    "action_lines": ["завершив корпоративний інтенсив"],
+    "program_lines": ["«Управління продажем»"],
+    "company_prefix": "для компанії",
+    "company": "ЗРАЗОК-АГРО",
+    "period": "4–5 ГРУДНЯ 2026",
+    "city": "РІВНЕ"
+  },
+  "en": {
+    "intro": "This is to certify that",
+    "name": "VADYM PETRENKO",
+    "action_lines": ["has completed the corporate", "intensive training"],
+    "program_lines": ["«Sales Management»"],
+    "company_prefix": "for",
+    "company": "ZRAZOK-AGRO",
+    "period": "DECEMBER 4–5, 2026",
+    "city": "RIVNE"
+  },
+  "signers": [
+    {
+      "name_uk": "Максим Приклад", "name_en": "Maksym Pryklad",
+      "title_uk": "Експерт із управління продажем", "title_en": "Sales Management Expert",
+      "display": "bilingual"
+    }
+  ]
+}

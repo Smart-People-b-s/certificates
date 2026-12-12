@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "K7M4-9QXB-2TDA",
+  "issued_on": "2026-12-12",
+  "status": "valid",
+  "verify_url": "https://cert.smartpeople.ua/K7M4-9QXB-2TDA",
+  "template": { "key": "standard", "version": 1, "theme": "smartpeople" },
+  "partner_logos": [{ "src": "../samples/partner-placeholder.svg", "alt": "Partner" }],
+  "uk": {
+    "intro": "Цей сертифікат засвідчує, що",
+    "name": "ІВАН ПЕТРЕНКО",
+    "action_lines": ["завершив навчання", "на корпоративній програмі з операційної", "досконалости"],
+    "program_lines": ["ВИРОБНИЦТВО БЕЗ ВТРАТ"],
+    "period": "КВІТЕНЬ — ЛИПЕНЬ 2026",
+    "city": "РІВНЕ",
+    "details": {
+      "facts": ["42 години аудиторних занять"],
+      "list_heading": "4 практичні тури",
+      "rows": [["Завод Альфа", "ЛУЦЬК"], ["Фабрика Бета", "РІВНЕ"], ["Агро Гамма", "ВІННИЦЯ"], ["Техно Дельта", "УЖГОРОД"]]
+    }
+  },
+  "en": {
+    "intro": "This is to certify that",
+    "name": "IVAN PETRENKO",
+    "action_lines": ["has completed", "the corporate operational excellence", "program"],
+    "program_lines": ["LEAN PRODUCTION", "(WASTE-FREE MANUFACTURING)"],
+    "period": "APRIL — JULY 2026",
+    "city": "RIVNE",
+    "details": {
+      "facts": ["42 classroom hours"],
+      "list_heading": "4 days of on-site plant visits",
+      "rows": [["Alpha Plant", "LUTSK"], ["Beta Factory", "RIVNE"], ["Agro Gamma", "VINNYTSIA"], ["Techno Delta", "UZHHOROD"]]
+    }
+  },
+  "signers": [
+    { "name_en": "Olena Shevchenko", "title_en": "CEO Smart People Business School", "display": "en" },
+    { "name_en": "Andrii Melnyk", "title_en": "Lean Six Sigma expert", "display": "en" }
+  ]
+}

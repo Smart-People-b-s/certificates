@@ -1,0 +1,73 @@
+/*
+ * Layout of the "standard" certificate template, version 1.
+ * A4 portrait. Only structure and spacing are here; colours and fonts come from the theme.
+ */
+@page { size: A4; margin: 0; }
+
+.cert {
+  box-sizing: border-box;
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  padding: 17.5mm 18mm 18mm 20mm;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-paper);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: 10.5pt;
+  line-height: 1.45;
+  overflow: hidden;
+  break-after: page;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.cert *, .cert *::before, .cert *::after { box-sizing: border-box; }
+
+/* header: school logo on the left, 0-2 partner logos on the right */
+.cert__head { display: flex; justify-content: space-between; align-items: flex-start; height: 44.4mm; }
+.cert__brand svg, .cert__brand img { display: block; width: 44.4mm; height: 44.4mm; }
+.cert__partners { display: flex; justify-content: flex-end; align-items: flex-start; gap: 8mm; max-width: 85mm; }
+.cert__partners img { display: block; max-height: 44.4mm; max-width: 72mm; width: auto; height: auto; }
+
+/* main block is anchored above the signatures, so long content grows upwards */
+.cert__main { margin-top: auto; margin-bottom: 16mm; }
+.cert__title {
+  margin: 0 0 16mm;
+  font-weight: 400;
+  font-size: 51pt;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--c-accent);
+}
+.cert__cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12mm; }
+.cert__col p { margin: 0 0 8mm; }
+.cert--dense .cert__col p { margin-bottom: 4.5mm; }
+.cert--dense .cert__title { margin-bottom: 12mm; }
+.cert__col p:last-child { margin-bottom: 0; }
+
+.accent { color: var(--c-accent); }
+.name { font-size: 14pt; font-weight: 500; }
+.program { font-size: 12pt; font-weight: 600; }
+.company { font-weight: 500; }
+
+.details__facts, .details__list { margin: 0 0 4.5mm; }
+.details__row { display: grid; grid-template-columns: 1fr 34mm; column-gap: 4mm; }
+.details__heading { margin: 0; }
+
+/* signatures: 1 to 3 */
+.cert__signers { display: grid; column-gap: 12mm; align-items: end; }
+.signers--1, .signers--2 { grid-template-columns: 1fr 1fr; }
+.signers--3 { grid-template-columns: repeat(3, 1fr); column-gap: 9mm; }
+.signer__sig { height: 15mm; display: flex; align-items: flex-end; }
+.signer__sig img { max-height: 15mm; max-width: 55mm; display: block; }
+.signer__line { border-top: 0.3mm solid var(--c-text); width: 66mm; max-width: 100%; margin: 1mm 0 2mm; }
+.signer__name, .signer__title { margin: 0; }
+
+/* footer of the electronic version only */
+.cert__efooter {
+  position: absolute; left: 20mm; right: 18mm; bottom: 9mm;
+  display: flex; justify-content: space-between; gap: 6mm;
+  font-size: 7.5pt; color: var(--c-muted); line-height: 1.3;
+}
+.cert__efooter a { color: inherit; text-decoration: none; }
