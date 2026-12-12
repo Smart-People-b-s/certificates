@@ -3,7 +3,7 @@
   "id": "K7M4-9QXB-2TDA",
   "issued_on": "2026-12-12",
   "status": "valid",
-  "verify_url": "https://cert.smartpeople.ua/K7M4-9QXB-2TDA",
+  "verify_url": "https://check.smartpeople.ua/K7M4-9QXB-2TDA",
   "template": { "key": "standard", "version": 1, "theme": "smartpeople" },
   "partner_logos": [{ "src": "../samples/partner-placeholder.svg", "alt": "Partner" }],
   "uk": {

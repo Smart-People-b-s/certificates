@@ -31,7 +31,7 @@
 .cert__partners img { display: block; max-height: 44.4mm; max-width: 72mm; width: auto; height: auto; }
 
 /* main block is anchored above the signatures, so long content grows upwards */
-.cert__main { margin-top: auto; margin-bottom: 16mm; }
+.cert__main { margin-top: auto; margin-bottom: 8mm; }
 .cert__title {
   margin: 0 0 16mm;
   font-weight: 400;
@@ -40,23 +40,20 @@
   letter-spacing: -0.01em;
   color: var(--c-accent);
 }
-.cert__cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12mm; }
-.cert__col p { margin: 0 0 8mm; }
-.cert--dense .cert__col p { margin-bottom: 4.5mm; }
+.cert__grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12mm; --gap: 8mm; }
+.cert--dense .cert__grid { --gap: 4.5mm; }
 .cert--dense .cert__title { margin-bottom: 12mm; }
-.cert__col p:last-child { margin-bottom: 0; }
+.cell { margin-bottom: var(--gap); }
+.cell--tight { margin-bottom: 0; }
 
-.accent { color: var(--c-accent); }
-.name { font-size: 14pt; font-weight: 500; }
-.program { font-size: 12pt; font-weight: 600; }
+.cell--name { font-size: 14pt; font-weight: 500; color: var(--c-accent); }
+.cell--program { font-size: 12pt; font-weight: 600; color: var(--c-accent); }
 .company { font-weight: 500; }
-
-.details__facts, .details__list { margin: 0 0 4.5mm; }
+.accent { color: var(--c-accent); }
 .details__row { display: grid; grid-template-columns: 1fr 34mm; column-gap: 4mm; }
-.details__heading { margin: 0; }
 
 /* signatures: 1 to 3 */
-.cert__signers { display: grid; column-gap: 12mm; align-items: end; }
+.cert__signers { display: grid; column-gap: 12mm; align-items: start; height: 34mm; }
 .signers--1, .signers--2 { grid-template-columns: 1fr 1fr; }
 .signers--3 { grid-template-columns: repeat(3, 1fr); column-gap: 9mm; }
 .signer__sig { height: 15mm; display: flex; align-items: flex-end; }

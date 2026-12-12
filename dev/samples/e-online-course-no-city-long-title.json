@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "M6VP-3ZRD-9HCN",
+  "issued_on": "2026-05-29",
+  "status": "valid",
+  "verify_url": "https://check.smartpeople.ua/M6VP-3ZRD-9HCN",
+  "template": { "key": "standard", "version": 1, "theme": "smartpeople" },
+  "partner_logos": [],
+  "uk": {
+    "intro": "Цей сертифікат засвідчує, що",
+    "name": "ГЕННАДІЙ ІВАНЕНКО",
+    "action_lines": ["завершив корпоративний онлайн-курс", "для команди Банку Зразок"],
+    "program_lines": ["“Інструменти штучного інтелекту для бізнесу”"],
+    "period": "ТРАВЕНЬ 2026"
+  },
+  "en": {
+    "intro": "This is to certify that",
+    "name": "HENNADII IVANENKO",
+    "action_lines": ["has completed corporate online course for", "Bank Zrazok team"],
+    "program_lines": ["\"Artificial Intelligence Tools for Business\""],
+    "period": "MAY 2026"
+  },
+  "signers": [
+    { "name_en": "Olena Shevchenko", "title_en": "CEO Smart People Business School", "display": "en" },
+    { "name_en": "Oleksandr (Alex) Sample", "title_en": "AI Technology Development Manager, Example Digital", "display": "en" }
+  ]
+}

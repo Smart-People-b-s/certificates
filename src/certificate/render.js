@@ -22,34 +22,48 @@ const formatIssued = (iso) => {
   return m ? `${m[3]}.${m[2]}.${m[1]}` : "";
 };
 
-function renderDetails(d) {
-  if (!d) return "";
-  const out = [];
-  if (d.facts?.length) out.push(`<p class="details__facts">${lines(d.facts)}</p>`);
-  if (d.list_heading || d.rows?.length) {
-    const rows = (d.rows ?? [])
-      .map(([a, b]) => `<div class="details__row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`)
-      .join("");
-    out.push(`<div class="details__list"><p class="details__heading">${esc(d.list_heading)}</p>${rows}</div>`);
-  }
-  return out.join("");
+/**
+ * The text area is ONE grid with two columns. Every block (intro, name, ...) is a grid row
+ * holding its UA and EN cell, so when one translation wraps to an extra line the other
+ * language's cell stretches to the same height and everything below stays aligned.
+ */
+function blocks(c = {}) {
+  const has = (a) => Array.isArray(a) && a.length > 0;
+  return {
+    intro: c.intro ? esc(c.intro) : "",
+    name: c.name ? esc(c.name) : "",
+    action: has(c.action_lines) ? lines(c.action_lines) : "",
+    program: has(c.program_lines) ? lines(c.program_lines) : "",
+    company: c.company
+      ? `${c.company_prefix ? esc(c.company_prefix) + " " : ""}<span class="company accent">${esc(c.company)}</span>`
+      : "",
+    period: c.period ? esc(c.period) : "",
+    city: c.city ? esc(c.city) : "",
+    facts: has(c.details?.facts) ? lines(c.details.facts) : "",
+    list_heading: c.details?.list_heading ? esc(c.details.list_heading) : "",
+  };
 }
 
-function renderColumn(lang, c) {
-  const parts = [];
-  parts.push(`<p class="intro">${esc(c.intro)}</p>`);
-  parts.push(`<p class="name accent">${esc(c.name)}</p>`);
-  parts.push(`<p class="action">${lines(c.action_lines)}</p>`);
-  parts.push(`<p class="program accent">${lines(c.program_lines)}</p>`);
-  if (c.company) {
-    parts.push(
-      `<p class="company-line">${c.company_prefix ? esc(c.company_prefix) + " " : ""}<span class="company accent">${esc(c.company)}</span></p>`
-    );
+const ORDER = ["intro", "name", "action", "program", "company", "period", "city", "facts", "list_heading"];
+
+function renderGrid(s) {
+  const U = blocks(s.uk);
+  const E = blocks(s.en);
+  const cells = [];
+  const cell = (key, extra, uk, en) => {
+    cells.push(`<div class="cell cell--${key}${extra}" lang="uk">${uk}</div>`);
+    cells.push(`<div class="cell cell--${key}${extra}" lang="en">${en}</div>`);
+  };
+  for (const key of ORDER) {
+    if (U[key] || E[key]) cell(key, key === "list_heading" ? " cell--tight" : "", U[key], E[key]);
   }
-  parts.push(`<p class="period">${esc(c.period)}</p>`);
-  parts.push(`<p class="city">${esc(c.city)}</p>`);
-  parts.push(renderDetails(c.details));
-  return `<section class="cert__col" lang="${lang}">${parts.join("")}</section>`;
+  // list rows: one grid row per pair, so a wrapped line never shifts the rows below it
+  const ur = s.uk?.details?.rows ?? [];
+  const er = s.en?.details?.rows ?? [];
+  const n = Math.max(ur.length, er.length);
+  const row = (r) => (r ? `<div class="details__row"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>` : "");
+  for (let i = 0; i < n; i++) cell("row", i < n - 1 ? " cell--tight" : "", row(ur[i]), row(er[i]));
+  return `<div class="cert__grid">${cells.join("")}</div>`;
 }
 
 function renderSigner(s) {
@@ -94,7 +108,7 @@ export function renderCertificate(snapshot, opts = {}) {
     `<header class="cert__head"><div class="cert__brand">${opts.logoSvg ?? ""}</div>` +
     `<div class="cert__partners">${partners}</div></header>` +
     `<main class="cert__main"><h1 class="cert__title">${esc(s.title ?? "СЕРТИФІКАТ")}</h1>` +
-    `<div class="cert__cols">${renderColumn("uk", s.uk)}${renderColumn("en", s.en)}</div></main>` +
+    `${renderGrid(s)}</main>` +
     `<footer class="cert__signers signers--${signers.length || 1}">${signers.map(renderSigner).join("")}</footer>` +
     (opts.electronic ? renderEFooter(s) : "") +
     `</article>`
