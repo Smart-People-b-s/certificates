@@ -4,7 +4,7 @@
  * so a rebrand means a new theme file, never a change to issued certificates.
  */
 .cert {
-  --c-accent: #f44336;
+  --c-accent: #E53A24;
   --c-text: #111111;
   --c-muted: #6b6b6b;
   --c-paper: #ffffff;

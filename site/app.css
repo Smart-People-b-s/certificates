@@ -1,4 +1,4 @@
-:root { --accent: #f44336; --text: #111; --muted: #6b6b6b; --line: #e6e6e6; --bg: #f5f5f5;
+:root { --accent: #E53A24; --text: #111; --muted: #6b6b6b; --line: #e6e6e6; --bg: #f5f5f5;
   --ok: #1b7f3b; --ok-bg: #e8f5ec; --bad: #b3261e; --bad-bg: #fdecea; --warn: #8a5a00; --warn-bg: #fff4d6; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
