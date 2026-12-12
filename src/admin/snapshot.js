@@ -84,3 +84,34 @@ export function validateCohort(c) {
   if ((c.partner_logos ?? []).length > 2) p.push("Не більше двох партнерських логотипів");
   return p;
 }
+
+const VERBS = [["завершив", "завершила"], ["пройшов", "пройшла"], ["закінчив", "закінчила"], ["виконав", "виконала"]];
+const NOT_LETTER_BEFORE = "(?<![\\p{L}])", NOT_LETTER_AFTER = "(?![\\p{L}])";
+
+/** Puts "{завершив|завершила}" tokens back in place of a gendered verb ("\b" does not work for Cyrillic). */
+export function tokenizeGender(text) {
+  return VERBS.reduce((acc, [m, f]) => acc.replace(new RegExp(`${NOT_LETTER_BEFORE}(${m}|${f})${NOT_LETTER_AFTER}`, "gu"), `{${m}|${f}}`), String(text ?? ""));
+}
+/** "f" if the Ukrainian action lines use a feminine verb, else "m". */
+export function guessGender(actionLines) {
+  const t = (actionLines ?? []).join(" ");
+  return VERBS.some(([, f]) => new RegExp(`${NOT_LETTER_BEFORE}${f}${NOT_LETTER_AFTER}`, "u").test(t)) ? "f" : "m";
+}
+
+/** Reverse of buildSnapshot: form values from a stored snapshot ("issue another one like this", "replace"). */
+export function cohortFromSnapshot(s, todayISO) {
+  const j = (a) => (a ?? []).join("\n");
+  const side = (o, L) => ({
+    [`program_${L}`]: j(o?.program_lines), [`action_${L}`]: tokenizeGender(j(o?.action_lines)),
+    [`company_prefix_${L}`]: o?.company_prefix ?? "", [`company_${L}`]: o?.company ?? "",
+    [`period_${L}`]: o?.period ?? "", [`city_${L}`]: o?.city ?? "",
+    [`facts_${L}`]: j(o?.details?.facts), [`heading_${L}`]: o?.details?.list_heading ?? "",
+    [`rows_${L}`]: (o?.details?.rows ?? []).map((r) => r.join(" | ")).join("\n"),
+  });
+  return {
+    ...side(s.uk, "uk"), ...side(s.en, "en"),
+    issued_on: todayISO,
+    signers: (s.signers ?? []).map((x) => ({ name_en: x.name_en ?? "", title_en: x.title_en ?? "", name_uk: x.name_uk ?? "", title_uk: x.title_uk ?? "", display: x.display ?? "en" })),
+    partner_logos: (s.partner_logos ?? []).map((l) => ({ src: l.src, alt: l.alt })),
+  };
+}

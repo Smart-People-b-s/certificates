@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { transliterate } from "../src/admin/translit.js";
 import { parseDayRanges, periodDays, periodMonths } from "../src/admin/dates.js";
 import { parseCSV, parseRecipients, toCSV, csvCell } from "../src/admin/csv.js";
-import { cleanName, resolveGender, buildSnapshot, validateCohort } from "../src/admin/snapshot.js";
+import { cleanName, resolveGender, buildSnapshot, validateCohort, cohortFromSnapshot, tokenizeGender, guessGender } from "../src/admin/snapshot.js";
 import { renderCertificate } from "../src/certificate/render.js";
 
 test("transliteration (Resolution 55)", () => {
@@ -94,4 +94,19 @@ test("cohort validation", () => {
   assert.ok(p.length >= 3);
   const d = cohort(); d.signers[0].display = "bilingual";
   assert.match(validateCohort(d).join(" "), /двомовного/);
+});
+
+test("round trip: snapshot -> form -> snapshot, with gender tokens restored", () => {
+  const c = cohort();
+  const f = buildSnapshot(c, { name_uk: "Олена Коваль", name_en: "Olena Koval", gender: "f" });
+  assert.equal(guessGender(f.uk.action_lines), "f");
+  const back = cohortFromSnapshot(f, "2027-01-01");
+  assert.ok(back.action_uk.startsWith("{завершив|завершила} навчання"), back.action_uk);
+  const m = buildSnapshot(back, { name_uk: "Іван Коваль", name_en: "Ivan Koval", gender: "m" });
+  assert.equal(m.uk.action_lines[0], "завершив навчання");
+  assert.equal(back.issued_on, "2027-01-01");
+  assert.deepEqual(back.signers.map((s) => s.name_en), ["Olena S", "Max P"]);
+  assert.equal(tokenizeGender("успішно завершила курс"), "успішно {завершив|завершила} курс");
+  assert.equal(tokenizeGender("незавершив"), "незавершив");
+  assert.equal(guessGender(["завершив навчання"]), "m");
 });

@@ -3,3 +3,5 @@
 // NEVER put a secret / service_role key here.
 export const SUPABASE_URL = "https://ydqjiksausrabxphcuod.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_NvWPxnyhBKN-Y_4JFYtA_g_aSyby8rU";
+// Printed verification link base (only for the admin preview and copy buttons; the server decides the real one).
+export const VERIFY_BASE = "https://check.smartpeople.ua/";
