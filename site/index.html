@@ -10,6 +10,7 @@
   // Works both at the custom domain root and at https://<org>.github.io/certificates/ (before the domain is connected).
   document.write('<base href="' + (location.hostname.endsWith("github.io") ? "/certificates/" : "/") + '">');
 </script>
+<link rel="icon" type="image/svg+xml" href="src/themes/smartpeople-logo.svg">
 <link rel="stylesheet" href="src/certificate/fonts.css">
 <link rel="stylesheet" href="src/themes/smartpeople.css">
 <link rel="stylesheet" href="src/certificate/certificate.css">
@@ -17,7 +18,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./" aria-label="Smart People Business School"><span class="brand__mark"></span><span>Smart People Business School</span></a>
+  <a class="brand" href="./" aria-label="Smart People Business School"><img class="brand__mark" src="src/themes/smartpeople-logo.svg" alt=""><span>Smart People Business School</span></a>
 </header>
 <main id="app" class="wrap" aria-live="polite"><p class="loading" id="boot">Завантаження… / Loading…</p></main>
 <footer class="site">Перевірка автентичності сертифікатів · Certificate verification</footer>

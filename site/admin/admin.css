@@ -75,3 +75,8 @@ td input, td select { padding: 6px 8px; }
   .cert-viewport { height: auto !important; overflow: visible; }
   .cert-scaler { transform: none !important; }
 }
+
+button.chip { background: #fff; color: #0b57d0; border: 1px dashed #9db8e8; padding: 3px 10px; font-size: 12px; font-weight: 500; border-radius: 999px; }
+button.chip:hover { background: #eef3fd; }
+.bar .brand img { height: 30px; width: 30px; display: block; }
+[hidden] { display: none !important; }

@@ -1,9 +1,10 @@
-import { rpc, explain } from "./api.js";
+import { rpc, select, explain } from "./api.js";
 import { VERIFY_BASE } from "../config.js";
 import { h, msg, today, debounce, previewBox, loadLogo, copyText, download } from "./ui.js";
 import { transliterate } from "../src/admin/translit.js";
 import { parseDayRanges, periodDays, periodMonths } from "../src/admin/dates.js";
 import { parseRecipients, normalizeGender, toCSV } from "../src/admin/csv.js";
+import { DEFAULT_SIGNERS, DEFAULT_CITY, DEFAULT_COMPANY_PREFIX } from "./defaults.js";
 import { buildSnapshot, validateCohort, cohortFromSnapshot, guessGender } from "../src/admin/snapshot.js";
 
 const PRESETS = [
@@ -24,6 +25,13 @@ export async function issueView(ctx, prefill) {
 
   // ---------- small builders ----------
   const field = (label, control, hint) => h("div", {}, h("label", { text: label }), control, hint ? h("div", { class: "hint", text: hint }) : null);
+  // "accept suggestion" chip: visible while the watched fields are empty; one click fills them
+  const chips = [];
+  const chip = (text, names, values) => {
+    const b = h("button", { type: "button", class: "chip", text: `Підставити: ${text}`, onclick: () => { names.forEach((n, i) => { F[n].value = values[i]; }); refresh(); update(); } });
+    const update = () => { b.hidden = names.some((n) => F[n].value.trim() !== ""); };
+    chips.push(update); return b;
+  };
   const input = (name, attrs = {}) => (F[name] = h("input", { type: "text", name, ...attrs }));
   const area = (name, attrs = {}) => (F[name] = h("textarea", { name, rows: "2", ...attrs }));
 
@@ -101,10 +109,26 @@ export async function issueView(ctx, prefill) {
     const disp = (F[n("display")] = h("select", { name: n("display"), onchange: () => { uaRow.hidden = disp.value !== "bilingual"; refresh(); } },
       h("option", { value: "en", text: "англійською" }), h("option", { value: "bilingual", text: "двомовний (UA + EN)" })));
     const uaRow = h("div", { class: "row c2", hidden: true }, field("Імʼя українською", input(n("name_uk"))), field("Посада українською", input(n("title_uk"))));
-    return h("div", { class: "card" }, h("h3", { text: `Підписант ${i + 1}${i === 0 ? "" : " (необовʼязково)"}` }),
+    return h("div", { class: "card" }, h("div", { class: "actions", style: "margin:0 0 6px; justify-content:space-between" }, h("h3", { style: "margin:0", text: `Підписант ${i + 1}${i === 0 ? "" : " (необовʼязково)"}` }),
+      h("button", { type: "button", class: "secondary small", text: "Очистити", onclick: () => { setSigner(i, {}); refresh(); } })),
       h("div", { class: "row c3" }, field("Імʼя (EN)", input(n("name_en"))), field("Посада (EN)", input(n("title_en"))), field("Показувати", disp)),
       uaRow);
   }
+  function setSigner(i, x) {
+    F[`signer${i}_name_en`].value = x.name_en ?? ""; F[`signer${i}_title_en`].value = x.title_en ?? "";
+    F[`signer${i}_name_uk`].value = x.name_uk ?? ""; F[`signer${i}_title_uk`].value = x.title_uk ?? "";
+    F[`signer${i}_display`].value = x.display ?? "en";
+    F[`signer${i}_name_uk`].closest(".row").hidden = (x.display ?? "en") !== "bilingual";
+  }
+  /** Puts a saved signer into the first empty slot (or does nothing if already present or all slots are taken). */
+  function addDefaultSigner(x) {
+    const taken = [0, 1, 2].map((i) => F[`signer${i}_name_en`].value.trim());
+    if (taken.includes(x.name_en)) return;
+    const slot = taken.findIndex((n) => n === "");
+    if (slot >= 0) { setSigner(slot, x); refresh(); }
+  }
+  const signerButtons = h("div", { class: "actions" }, h("span", { class: "muted", text: "Швидко додати:" }),
+    DEFAULT_SIGNERS.map((x) => h("button", { type: "button", class: "chip", text: x.label, onclick: () => addDefaultSigner(x) })));
   const logoBox = h("div"), logoMsg = h("div");
   function drawLogos() {
     logoBox.replaceChildren(...state.logos.map((l, i) => h("div", { class: "logo-chip" }, h("img", { src: l.src, alt: "" }),
@@ -131,23 +155,25 @@ export async function issueView(ctx, prefill) {
 
   const form = h("div", {},
     h("fieldset", {}, h("legend", { text: "Програма" }),
-      h("div", { class: "row c2" }, field("Назва програми (UA)", area("program_uk", { placeholder: "Школа управління продажем" }), "Кожен рядок = новий рядок на сертифікаті"), field("Назва програми (EN)", area("program_en", { placeholder: "Sales Management School" }))),
+      h("div", { class: "row c2" }, field("Назва програми (UA)", area("program_uk", { placeholder: "напр. Школа управління продажем" }), "Кожен рядок = новий рядок на сертифікаті"), field("Назва програми (EN)", area("program_en", { placeholder: "e.g. Sales Management School" }))),
       h("div", { class: "row" }, field("Фраза «завершив(ла)…»", presetSel)),
       h("div", { class: "row c2" },
         field("Фраза (UA)", area("action_uk", { rows: "3" }), "Варіанти за статтю: {завершив|завершила}: підставиться для кожного окремо"),
         field("Фраза (EN)", area("action_en", { rows: "3" })))),
     h("fieldset", {}, h("legend", { text: "Компанія (необовʼязково, для корпоративних груп)" }),
-      h("div", { class: "row c4" }, field("Префікс (UA)", input("company_prefix_uk", { placeholder: "для компанії" })), field("Назва (UA)", input("company_uk")), field("Префікс (EN)", input("company_prefix_en", { placeholder: "for" })), field("Назва (EN)", input("company_en")))),
+      h("div", { class: "row c4" }, field("Префікс (UA)", input("company_prefix_uk")), field("Назва (UA)", input("company_uk")), field("Префікс (EN)", input("company_prefix_en")), field("Назва (EN)", input("company_en"))),
+      h("div", { class: "actions", style: "margin-top:0" }, chip(`«${DEFAULT_COMPANY_PREFIX.uk}» / «${DEFAULT_COMPANY_PREFIX.en}»`, ["company_prefix_uk", "company_prefix_en"], [DEFAULT_COMPANY_PREFIX.uk, DEFAULT_COMPANY_PREFIX.en]))),
     h("fieldset", {}, h("legend", { text: "Період і місце" }),
       h("div", { class: "row c2" }, field("Дата видачі", input("issued_on", { type: "date" })), field("Як задати період", pMode)),
       pBox, periodErr,
-      h("div", { class: "row c2" }, field("Період (UA)", input("period_uk", { placeholder: "4–5 ГРУДНЯ 2026" })), field("Період (EN)", input("period_en", { placeholder: "DECEMBER 4–5, 2026" }))),
-      h("div", { class: "row c2" }, field("Місто (UA)", input("city_uk", { placeholder: "Рівне" })), field("Місто (EN)", input("city_en", { placeholder: "Rivne" })))),
+      h("div", { class: "row c2" }, field("Період (UA)", input("period_uk", { placeholder: "напр. 4–5 ГРУДНЯ 2026" })), field("Період (EN)", input("period_en", { placeholder: "e.g. DECEMBER 4–5, 2026" }))),
+      h("div", { class: "row c2" }, field("Місто (UA)", input("city_uk", { placeholder: "напр. Рівне" })), field("Місто (EN)", input("city_en", { placeholder: "e.g. Rivne" }), "Заповнюється автоматично з українського, якщо не змінювати вручну")),
+      h("div", { class: "actions", style: "margin-top:0" }, chip(`«${DEFAULT_CITY.uk}» / «${DEFAULT_CITY.en}»`, ["city_uk", "city_en"], [DEFAULT_CITY.uk, DEFAULT_CITY.en]))),
     h("details", { class: "card" }, h("summary", { text: "Додаткові відомості (години, тури, перелік)" }),
-      h("div", { class: "row c2", style: "margin-top:12px" }, field("Факти (UA), по рядку", area("facts_uk", { placeholder: "42 години аудиторних занять" })), field("Факти (EN)", area("facts_en"))),
+      h("div", { class: "row c2", style: "margin-top:12px" }, field("Факти (UA), по рядку", area("facts_uk", { placeholder: "напр. 42 години аудиторних занять" })), field("Факти (EN)", area("facts_en"))),
       h("div", { class: "row c2" }, field("Заголовок переліку (UA)", input("heading_uk")), field("Заголовок переліку (EN)", input("heading_en"))),
       h("div", { class: "row c2" }, field("Перелік (UA): «назва | місто»", area("rows_uk", { rows: "4" })), field("Перелік (EN)", area("rows_en", { rows: "4" })))),
-    h("fieldset", {}, h("legend", { text: "Підписанти (1–3)" }), signerBox),
+    h("fieldset", {}, h("legend", { text: "Підписанти (1–3)" }), signerButtons, signerBox),
     h("fieldset", {}, h("legend", { text: "Партнерські логотипи (0–2)" }),
       h("p", { class: "hint", text: "Бажано SVG, де текст переведено в криві. До 150 КБ кожен. Логотипи зберігаються разом із кожним сертифікатом." }),
       logoBox, logoMsg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", text: "Додати логотип", onclick: () => logoFile.click() }), logoFile)),
@@ -190,8 +216,32 @@ export async function issueView(ctx, prefill) {
     return { node: box.node, update: () => box.set(snap()) };
   })();
   const refresh = debounce(() => pv.update(), 250);
-  form.addEventListener("input", refresh);
-  form.addEventListener("change", refresh);
+  const updateChips = () => chips.forEach((f) => f());
+  let cityEnTouched = false;
+  F.city_en.addEventListener("input", () => { cityEnTouched = true; });
+  F.city_uk.addEventListener("input", () => { if (!cityEnTouched) F.city_en.value = transliterate(F.city_uk.value); });
+  form.addEventListener("input", () => { refresh(); updateChips(); });
+  form.addEventListener("change", () => { refresh(); updateChips(); });
+
+  // ---------- start from a previous group ----------
+  const previous = h("select", { "aria-label": "Почати з минулої групи", hidden: true, onchange: async () => {
+    const id = previous.value; if (!id) return;
+    try {
+      const rows = await select(`certificates?id=eq.${id}&select=snapshot`);
+      const c = cohortFromSnapshot(rows[0].snapshot, today());
+      c.period_uk = c.period_en = "";                       // a new group has new dates
+      writeCohort(c); cityEnTouched = true; updateChips(); pv.update();
+      periodErr.textContent = "Період і дату перевірте: вони очищені для нової групи";
+    } catch (e) { out.replaceChildren(msg("err", explain(e))); }
+    previous.value = "";
+  } }, h("option", { value: "", text: "Почати з минулої групи…" }));
+  if (!prefill) {
+    rpc("search_certificates", { p_q: "", p_limit: 200 }).then((rows) => {
+      const seen = new Set();
+      rows.forEach((r) => { if (r.program_uk && !seen.has(r.program_uk)) { seen.add(r.program_uk); previous.append(h("option", { value: r.id, text: `${r.program_uk} · ${r.period_uk ?? ""}` })); } });
+      previous.hidden = seen.size === 0;
+    }).catch(() => { /* optional convenience */ });
+  }
 
   // ---------- submit ----------
   const out = h("div");
@@ -296,13 +346,13 @@ export async function issueView(ctx, prefill) {
     state.rows = [{ name_uk: s.uk.name, name_en: s.en.name, gender: guessGender(s.uk.action_lines), email: prefill.email ?? "", enTouched: true }];
   } else state.rows = [newRow()];
   drawRows();
-  drawRows(); pv.update();
+  drawRows(); pv.update(); updateChips();
 
   return h("div", {},
     h("h1", { text: replace ? `Заміна сертифіката ${prefill.oldId}` : prefill ? "Новий сертифікат за зразком групи" : "Видача сертифікатів" }),
     replace ? msg("warn", "Виправте помилку (наприклад, у написанні імені). Новий сертифікат отримає нове посилання; старе покаже статус «Замінений». Стать визначено за фразою: перевірте її.") : null,
     h("div", { class: "split" },
-      h("div", {}, form, h("div", { class: "actions" }, submit), out),
+      h("div", {}, prefill ? null : h("div", { class: "row" }, previous), form, h("div", { class: "actions" }, submit), out),
       h("div", { class: "preview-box" }, h("h3", { text: "Попередній перегляд" }), pv.node,
         h("p", { class: "hint", text: "ID і посилання на макеті умовні: справжні присвоює сервер під час видачі." }))));
 }

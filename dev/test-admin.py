@@ -76,7 +76,7 @@ class Mock:
             self.audit.append({"at": "2026-12-12T21:00:00Z", "action": "update", "cert_id": c["id"], "details": {"from": "valid", "to": "revoked"}, "actor": "u1"}); return ok(None, 204)
         if path == "/rest/v1/rpc/reinstate_certificate":
             self.certs[body["p_id"]].update(status="valid", revoked_at=None, revoked_reason=None); return ok(None, 204)
-        mm = re.match(r"/rest/v1/certificates\?id=eq\.([A-Z0-9-]+)&select=\*", path)
+        mm = re.match(r"/rest/v1/certificates\?id=eq\.([A-Z0-9-]+)&select=(?:\*|snapshot)", path)
         if mm: return ok([self.certs[mm.group(1)]] if mm.group(1) in self.certs else [])
         if path.startswith("/rest/v1/certificates?select=*"): return ok(list(self.certs.values()))
         if path.startswith("/rest/v1/audit_log"): return ok(list(reversed(self.audit)))
@@ -163,6 +163,26 @@ with sync_playwright() as p:
     page.click("button:has-text('Перевірити й видати')"); page.wait_for_selector("text=Уже видано")
     check("duplicate warning shown, excluded by default", "Буде видано сертифікатів: 0" in page.inner_text("main") and page.locator("button:has-text('Видати: 0')").is_disabled())
     page.check("#incl"); check("can issue duplicate on purpose", page.locator("button:has-text('Видати: 1')").is_enabled())
+
+    # ---- convenience: suggestions, default signer, previous group, logo
+    page.click("nav >> text=Видати"); page.wait_for_selector("[name=program_uk]")
+    check("header shows the school logo", page.evaluate("(() => { const i = document.querySelector('.bar .brand img'); return !!i && i.complete && i.naturalWidth > 0; })()"))
+    chip = page.locator("button.chip:has-text('Підставити: «Рівне»')")
+    check("city suggestion chip is offered", chip.is_visible())
+    chip.click(); check("chip fills Ukrainian and English city", page.input_value("[name=city_uk]") == "Рівне" and page.input_value("[name=city_en]") == "Rivne" and chip.is_hidden())
+    page.click("nav >> text=Видати"); page.wait_for_selector("[name=program_uk]")
+    page.fill("[name=city_uk]", "Луцьк"); check("English city follows automatically", page.input_value("[name=city_en]") == "LUTSK")
+    page.locator("button:has-text('Очистити')").first.click(); check("signer slot can be cleared", page.input_value("[name=signer0_name_en]") == "")
+    page.click("button.chip:has-text('Тарас Комаренко')")
+    check("default signer button fills the first empty slot", page.input_value("[name=signer0_name_en]") == "Taras Komarenko" and page.input_value("[name=signer0_title_en]") == "CEO Smart People Business School" and page.input_value("[name=signer0_name_uk]") == "Тарас Комаренко")
+    page.click("button.chip:has-text('Тарас Комаренко')"); check("default signer is not added twice", page.input_value("[name=signer1_name_en]") == "Maksym Sample")
+    sel = page.locator("select[aria-label='Почати з минулої групи']"); page.wait_for_selector("select[aria-label='Почати з минулої групи']:not([hidden])")
+    check("previous groups are offered", sel.locator("option").count() >= 2)
+    sel.select_option(index=1)
+    for _ in range(40):
+        if page.input_value("[name=program_uk]"): break
+        page.wait_for_timeout(100)
+    check("previous group loaded, dates cleared", page.input_value("[name=program_uk]") == "Школа управління продажем" and page.input_value("[name=period_uk]") == "" and "{завершив|завершила}" in page.input_value("[name=action_uk]"))
 
     # validation messages
     page.click("nav >> text=Видати"); page.wait_for_selector("[name=program_uk]")

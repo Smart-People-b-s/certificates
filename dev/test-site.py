@@ -40,6 +40,7 @@ with sync_playwright() as p:
 
     page.goto(U); page.wait_for_selector(".finder")
     check("landing shows the ID form", page.locator("input").count() == 1)
+    check("header shows the school logo", page.evaluate("(() => { const i = document.querySelector('.brand__mark'); return !!i && i.complete && i.naturalWidth > 0; })()"))
     page.screenshot(path=str(out / "site-landing.png"))
     page.fill("input", "bad id"); page.click("button"); check("bad ID is rejected on the form", "Невірний формат" in page.inner_text(".card"))
     page.fill("input", "m6vp 3zrd 9hcn"); page.click("button"); page.wait_for_selector(".status--valid")

@@ -92,7 +92,7 @@ async function boot() {
 function shell(content, current) {
   const links = NAV.filter(([, , min]) => allowed(min) && (access.ok || min === "viewer" && current === "#/account")).map(([href, label]) => h("a", { href, text: label, "aria-current": href === current ? "page" : null, onclick: () => { if (location.hash === href) route(); } }));
   root.replaceChildren(
-    h("header", { class: "bar" }, h("div", { class: "brand" }, h("i"), "Smart People · адмінка"), h("nav", {}, links),
+    h("header", { class: "bar" }, h("div", { class: "brand" }, h("img", { src: "../src/themes/smartpeople-logo.svg", alt: "Smart People Business School" }), "Адмінка сертифікатів"), h("nav", {}, links),
       h("span", { class: "who", text: currentUser()?.email ?? "" }), h("button", { class: "secondary small", text: "Вийти", onclick: logout })),
     h("main", {}, content));
 }
