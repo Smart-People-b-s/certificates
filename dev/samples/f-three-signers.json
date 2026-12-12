@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "id": "T3ST-AAAA-BBBB",
+ "issued_on": "2026-07-31",
+ "status": "valid",
+ "verify_url": "https://check.smartpeople.ua/R3HW-5NFC-8VJE",
+ "template": {
+  "key": "standard",
+  "version": 1,
+  "theme": "smartpeople"
+ },
+ "partner_logos": [],
+ "uk": {
+  "intro": "Цей сертифікат засвідчує, що",
+  "name": "ПЕТРО ЛУКʼЯНЕНКО",
+  "action_lines": [
+   "завершив навчання",
+   "на програмі управлінського розвитку"
+  ],
+  "program_lines": [
+   "Літня школа управління продажем"
+  ],
+  "period": "2–3, 30–31 ЛИПНЯ 2026",
+  "city": "РІВНЕ"
+ },
+ "en": {
+  "intro": "This is to certify that",
+  "name": "PETRO LUKIANENKO",
+  "action_lines": [
+   "has completed the",
+   "management development program"
+  ],
+  "program_lines": [
+   "Summer Sales Management School"
+  ],
+  "period": "JULY 2-3 and 30-31, 2026",
+  "city": "RIVNE"
+ },
+ "signers": [
+  {
+   "name_en": "Maksym Sample",
+   "title_en": "Sales expert",
+   "display": "en"
+  },
+  {
+   "name_uk": "Андрій Приклад",
+   "name_en": "Andrii Pryklad",
+   "title_uk": "Експерт з виробництва",
+   "title_en": "Production expert",
+   "display": "bilingual"
+  },
+  {
+   "name_uk": "Тарас Комаренко",
+   "name_en": "Taras Komarenko",
+   "title_uk": "",
+   "title_en": "CEO Smart People Business School",
+   "display": "bilingual"
+  }
+ ]
+}

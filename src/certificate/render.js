@@ -66,10 +66,18 @@ function renderGrid(s) {
   return `<div class="cert__grid">${cells.join("")}</div>`;
 }
 
+/** "UA / EN", but only the parts that exist, and only once if both are the same text. */
+function bilingual(uk, en) {
+  const a = String(uk ?? "").trim();
+  const b = String(en ?? "").trim();
+  const parts = a && b && a.toLowerCase() === b.toLowerCase() ? [b] : [a, b].filter(Boolean);
+  return parts.map(esc).join(" / ");
+}
+
 function renderSigner(s) {
   const bi = s.display === "bilingual";
-  const name = bi ? `${esc(s.name_uk)} / ${esc(s.name_en)}` : esc(s.name_en);
-  const title = bi ? `${esc(s.title_uk)} / ${esc(s.title_en)}` : esc(s.title_en);
+  const name = bi ? bilingual(s.name_uk, s.name_en) : esc(s.name_en);
+  const title = bi ? bilingual(s.title_uk, s.title_en) : esc(s.title_en);
   const sig = safeUrl(s.signature_src);
   return (
     `<div class="signer">` +

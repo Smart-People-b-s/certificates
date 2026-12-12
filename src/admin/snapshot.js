@@ -79,7 +79,6 @@ export function validateCohort(c) {
   if (s.length < 1) p.push("Потрібен щонайменше один підписант");
   s.forEach((x, i) => {
     if (!(x.title_en ?? "").trim()) p.push(`Підписант ${i + 1}: вкажіть посаду`);
-    if (x.display === "bilingual" && (!(x.name_uk ?? "").trim() || !(x.title_uk ?? "").trim())) p.push(`Підписант ${i + 1}: для двомовного підпису потрібні імʼя й посада українською`);
   });
   if ((c.partner_logos ?? []).length > 2) p.push("Не більше двох партнерських логотипів");
   return p;

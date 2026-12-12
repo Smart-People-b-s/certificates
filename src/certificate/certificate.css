@@ -54,12 +54,14 @@
 
 /* signatures: 1 to 3 */
 .cert__signers { display: grid; column-gap: 12mm; align-items: start; height: 34mm; }
-.signers--1, .signers--2 { grid-template-columns: 1fr 1fr; }
-.signers--3 { grid-template-columns: repeat(3, 1fr); column-gap: 9mm; }
+.signers--1, .signers--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.signers--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 9mm; font-size: 9.5pt; line-height: 1.3; }
+.signers--3 .signer__sig { height: 12mm; }
+.signers--3 .signer__sig img { max-height: 12mm; }
 .signer__sig { height: 15mm; display: flex; align-items: flex-end; }
 .signer__sig img { max-height: 15mm; max-width: 55mm; display: block; }
 .signer__line { border-top: 0.3mm solid var(--c-text); width: 66mm; max-width: 100%; margin: 1mm 0 2mm; }
-.signer__name, .signer__title { margin: 0; }
+.signer__name, .signer__title { margin: 0; overflow-wrap: anywhere; }
 
 /* footer of the electronic version only */
 .cert__efooter {

@@ -93,7 +93,7 @@ test("cohort validation", () => {
   const p = validateCohort(c);
   assert.ok(p.length >= 3);
   const d = cohort(); d.signers[0].display = "bilingual";
-  assert.match(validateCohort(d).join(" "), /двомовного/);
+  assert.deepEqual(validateCohort(d), []);                // the Ukrainian part of a bilingual signer is optional
 });
 
 test("round trip: snapshot -> form -> snapshot, with gender tokens restored", () => {
@@ -109,4 +109,18 @@ test("round trip: snapshot -> form -> snapshot, with gender tokens restored", ()
   assert.equal(tokenizeGender("успішно завершила курс"), "успішно {завершив|завершила} курс");
   assert.equal(tokenizeGender("незавершив"), "незавершив");
   assert.equal(guessGender(["завершив навчання"]), "m");
+});
+
+test("signer text: no stray slash, no duplicates", () => {
+  const base = { logoSvg: "", electronic: false };
+  const snap = (sg) => ({ schema: 1, uk: { name: "А" }, en: { name: "A" }, signers: [sg] });
+  const r = (sg) => renderCertificate(snap(sg), base);
+  const one = r({ display: "bilingual", name_uk: "Тарас Комаренко", name_en: "Taras Komarenko", title_uk: "", title_en: "CEO Smart People Business School" });
+  assert.ok(one.includes("Тарас Комаренко / Taras Komarenko"));
+  assert.ok(one.includes('<p class="signer__title">CEO Smart People Business School</p>'), "title must have no slash");
+  const same = r({ display: "bilingual", name_uk: "", name_en: "Taras", title_uk: "CEO Smart People Business School", title_en: "ceo smart people business school" });
+  assert.ok(same.includes('<p class="signer__name">Taras</p>') && !same.includes(" / "), "empty UA name and duplicate title print once");
+  const two = r({ display: "bilingual", name_uk: "Максим", name_en: "Maksym", title_uk: "Експерт", title_en: "Expert" });
+  assert.ok(two.includes("Експерт / Expert"));
+  assert.ok(r({ display: "en", name_en: "X", title_en: "Y", name_uk: "Ікс" }).includes('<p class="signer__name">X</p>'));
 });

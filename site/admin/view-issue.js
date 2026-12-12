@@ -104,28 +104,68 @@ export async function issueView(ctx, prefill) {
 
   // ---------- signers and logos ----------
   const signerBox = h("div");
+  const SIGNER_FIELDS = ["name_en", "title_en", "name_uk", "title_uk", "display"];
+  const getSigner = (i) => Object.fromEntries(SIGNER_FIELDS.map((k) => [k, F[`signer${i}_${k}`].value]));
+  function setSigner(i, x) {
+    SIGNER_FIELDS.forEach((k) => { F[`signer${i}_${k}`].value = x[k] ?? (k === "display" ? "en" : ""); });
+    F[`signer${i}_name_uk`].closest(".row").hidden = F[`signer${i}_display`].value !== "bilingual";
+  }
+  const filled = (x) => (x.name_en ?? "").trim() !== "" || (x.name_uk ?? "").trim() !== "";
+  const cards = [], labels = [];
+  /** Order = place on the certificate: first on the left, last on the right (2 signers: left and right; 3: left, centre, right). */
+  function updateLabels() {
+    const present = [0, 1, 2].filter((i) => filled(getSigner(i)));
+    const places = present.length === 3 ? ["зліва", "по центру", "праворуч"] : present.length === 2 ? ["зліва", "праворуч"] : ["зліва"];
+    [0, 1, 2].forEach((i) => {
+      const rank = present.indexOf(i);
+      labels[i].textContent = `Підписант ${i + 1}` + (rank >= 0 ? ` · ${places[rank]}` : " · порожньо");
+    });
+  }
+  function moveSigner(from, to) {
+    if (from === to || to < 0 || to > 2) return;
+    const data = [0, 1, 2].map(getSigner);
+    const [x] = data.splice(from, 1); data.splice(to, 0, x);
+    data.forEach((d, i) => setSigner(i, d));
+    refresh(); updateLabels();
+  }
+  /** Adds a saved signer after the last one (so a "senior" person ends up on the right). */
+  function addDefaultSigner(x) {
+    const data = [0, 1, 2].map(getSigner);
+    if (data.some((d) => d.name_en.trim() === x.name_en)) return;
+    const list = data.filter(filled);
+    if (list.length >= 3) return;
+    list.push({ ...x });
+    while (list.length < 3) list.push({});
+    list.forEach((d, i) => setSigner(i, d));
+    refresh(); updateLabels();
+  }
   function signerRow(i) {
     const n = (k) => `signer${i}_${k}`;
     const disp = (F[n("display")] = h("select", { name: n("display"), onchange: () => { uaRow.hidden = disp.value !== "bilingual"; refresh(); } },
-      h("option", { value: "en", text: "англійською" }), h("option", { value: "bilingual", text: "двомовний (UA + EN)" })));
-    const uaRow = h("div", { class: "row c2", hidden: true }, field("Імʼя українською", input(n("name_uk"))), field("Посада українською", input(n("title_uk"))));
-    return h("div", { class: "card" }, h("div", { class: "actions", style: "margin:0 0 6px; justify-content:space-between" }, h("h3", { style: "margin:0", text: `Підписант ${i + 1}${i === 0 ? "" : " (необовʼязково)"}` }),
-      h("button", { type: "button", class: "secondary small", text: "Очистити", onclick: () => { setSigner(i, {}); refresh(); } })),
+      h("option", { value: "en", text: "англійською" }), h("option", { value: "bilingual", text: "двомовний (UA / EN)" })));
+    const copyTitle = h("button", { type: "button", class: "chip", text: "Посада однакова: скопіювати EN → UA", onclick: () => { F[n("title_uk")].value = F[n("title_en")].value; refresh(); } });
+    const uaRow = h("div", { class: "row c2", hidden: true },
+      field("Імʼя українською", input(n("name_uk")), "Порожнє поле або однаковий текст друкується один раз, без «/»"),
+      field("Посада українською", input(n("title_uk")), null), );
+    uaRow.lastChild.append(copyTitle);
+    const label = h("h3", { style: "margin:0", text: `Підписант ${i + 1}` });
+    labels[i] = label;
+    const handle = h("span", { class: "handle", draggable: "true", title: "Перетягніть, щоб змінити місце", "aria-hidden": "true", text: "⠿" });
+    const card = h("div", { class: "card signer-card" },
+      h("div", { class: "actions", style: "margin:0 0 6px; justify-content:space-between" },
+        h("div", { class: "actions", style: "margin:0" }, handle, label),
+        h("div", { class: "actions", style: "margin:0" },
+          h("button", { type: "button", class: "secondary small", text: "↑", title: "Перемістити вище (лівіше)", "aria-label": `Перемістити підписанта ${i + 1} вище`, onclick: () => moveSigner(i, i - 1) }),
+          h("button", { type: "button", class: "secondary small", text: "↓", title: "Перемістити нижче (правіше)", "aria-label": `Перемістити підписанта ${i + 1} нижче`, onclick: () => moveSigner(i, i + 1) }),
+          h("button", { type: "button", class: "secondary small", text: "Очистити", onclick: () => { setSigner(i, {}); refresh(); updateLabels(); } }))),
       h("div", { class: "row c3" }, field("Імʼя (EN)", input(n("name_en"))), field("Посада (EN)", input(n("title_en"))), field("Показувати", disp)),
       uaRow);
-  }
-  function setSigner(i, x) {
-    F[`signer${i}_name_en`].value = x.name_en ?? ""; F[`signer${i}_title_en`].value = x.title_en ?? "";
-    F[`signer${i}_name_uk`].value = x.name_uk ?? ""; F[`signer${i}_title_uk`].value = x.title_uk ?? "";
-    F[`signer${i}_display`].value = x.display ?? "en";
-    F[`signer${i}_name_uk`].closest(".row").hidden = (x.display ?? "en") !== "bilingual";
-  }
-  /** Puts a saved signer into the first empty slot (or does nothing if already present or all slots are taken). */
-  function addDefaultSigner(x) {
-    const taken = [0, 1, 2].map((i) => F[`signer${i}_name_en`].value.trim());
-    if (taken.includes(x.name_en)) return;
-    const slot = taken.findIndex((n) => n === "");
-    if (slot >= 0) { setSigner(slot, x); refresh(); }
+    handle.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", String(i)); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setDragImage(card, 12, 12); });
+    card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("dragover"); });
+    card.addEventListener("dragleave", () => card.classList.remove("dragover"));
+    card.addEventListener("drop", (e) => { e.preventDefault(); card.classList.remove("dragover"); moveSigner(Number(e.dataTransfer.getData("text/plain")), i); });
+    cards[i] = card;
+    return card;
   }
   const signerButtons = h("div", { class: "actions" }, h("span", { class: "muted", text: "Швидко додати:" }),
     DEFAULT_SIGNERS.map((x) => h("button", { type: "button", class: "chip", text: x.label, onclick: () => addDefaultSigner(x) })));
@@ -173,7 +213,9 @@ export async function issueView(ctx, prefill) {
       h("div", { class: "row c2", style: "margin-top:12px" }, field("Факти (UA), по рядку", area("facts_uk", { placeholder: "напр. 42 години аудиторних занять" })), field("Факти (EN)", area("facts_en"))),
       h("div", { class: "row c2" }, field("Заголовок переліку (UA)", input("heading_uk")), field("Заголовок переліку (EN)", input("heading_en"))),
       h("div", { class: "row c2" }, field("Перелік (UA): «назва | місто»", area("rows_uk", { rows: "4" })), field("Перелік (EN)", area("rows_en", { rows: "4" })))),
-    h("fieldset", {}, h("legend", { text: "Підписанти (1–3)" }), signerButtons, signerBox),
+    h("fieldset", {}, h("legend", { text: "Підписанти (1–3)" }),
+      h("p", { class: "hint", text: "Порядок = місце на сертифікаті: перший зліва, останній праворуч (двоє: зліва й праворуч; троє: зліва, по центру, праворуч). Змінити порядок можна перетягуванням за ⠿ або стрілками, текст при цьому не переписується." }),
+      signerButtons, signerBox),
     h("fieldset", {}, h("legend", { text: "Партнерські логотипи (0–2)" }),
       h("p", { class: "hint", text: "Бажано SVG, де текст переведено в криві. До 150 КБ кожен. Логотипи зберігаються разом із кожним сертифікатом." }),
       logoBox, logoMsg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", text: "Додати логотип", onclick: () => logoFile.click() }), logoFile)),
@@ -198,13 +240,8 @@ export async function issueView(ctx, prefill) {
   }
   function writeCohort(c) {
     COHORT_KEYS.forEach((k) => { F[k].value = c[k] ?? ""; });
-    for (let i = 0; i < 3; i++) {
-      const s = c.signers?.[i] ?? {};
-      F[`signer${i}_name_en`].value = s.name_en ?? ""; F[`signer${i}_title_en`].value = s.title_en ?? "";
-      F[`signer${i}_name_uk`].value = s.name_uk ?? ""; F[`signer${i}_title_uk`].value = s.title_uk ?? "";
-      F[`signer${i}_display`].value = s.display ?? "en";
-      F[`signer${i}_name_uk`].closest(".row").hidden = (s.display ?? "en") !== "bilingual";
-    }
+    for (let i = 0; i < 3; i++) setSigner(i, c.signers?.[i] ?? {});
+    updateLabels();
     state.logos = (c.partner_logos ?? []).map((l) => ({ ...l })); drawLogos();
   }
 
@@ -220,8 +257,8 @@ export async function issueView(ctx, prefill) {
   let cityEnTouched = false;
   F.city_en.addEventListener("input", () => { cityEnTouched = true; });
   F.city_uk.addEventListener("input", () => { if (!cityEnTouched) F.city_en.value = transliterate(F.city_uk.value); });
-  form.addEventListener("input", () => { refresh(); updateChips(); });
-  form.addEventListener("change", () => { refresh(); updateChips(); });
+  form.addEventListener("input", () => { refresh(); updateChips(); updateLabels(); });
+  form.addEventListener("change", () => { refresh(); updateChips(); updateLabels(); });
 
   // ---------- start from a previous group ----------
   const previous = h("select", { "aria-label": "Почати з минулої групи", hidden: true, onchange: async () => {
