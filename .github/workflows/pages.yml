@@ -18,7 +18,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 git object format, which actions/checkout cannot fetch,
+      # so the source is downloaded as an archive through the API instead.
+      - name: Download source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o src.tgz \
+          || curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" -o src.tgz
+          tar xzf src.tgz --strip-components=1
+          rm src.tgz
       - run: bash scripts/assemble-site.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
