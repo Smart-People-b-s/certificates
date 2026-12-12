@@ -19,9 +19,18 @@
 <header class="top">
   <a class="brand" href="./" aria-label="Smart People Business School"><span class="brand__mark"></span><span>Smart People Business School</span></a>
 </header>
-<main id="app" class="wrap" aria-live="polite"></main>
+<main id="app" class="wrap" aria-live="polite"><p class="loading" id="boot">Завантаження… / Loading…</p></main>
 <footer class="site">Перевірка автентичності сертифікатів · Certificate verification</footer>
-<script type="module" src="app.js"></script>
+<script>
+  // If the application script cannot start, say so instead of leaving an empty page.
+  window.__bootFail = function (why) {
+    var m = document.getElementById("app");
+    if (m && document.getElementById("boot")) m.innerHTML = '<p class="loading">Не вдалося завантажити сторінку (' + why + '). Оновіть сторінку або спробуйте пізніше. / The page failed to load.</p>';
+  };
+  addEventListener("error", function (e) { window.__bootFail((e && e.message) || "error"); });
+  addEventListener("unhandledrejection", function () { window.__bootFail("script"); });
+</script>
+<script type="module" src="app.js" onerror="__bootFail('app.js')"></script>
 <noscript><p class="wrap">Для перевірки сертифіката потрібен JavaScript. / JavaScript is required to verify a certificate.</p></noscript>
 </body>
 </html>
