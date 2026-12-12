@@ -28,7 +28,7 @@
 .cert__head { display: flex; justify-content: space-between; align-items: flex-start; height: 44.4mm; }
 .cert__brand svg, .cert__brand img { display: block; width: 44.4mm; height: 44.4mm; }
 .cert__partners { display: flex; justify-content: flex-end; align-items: flex-start; gap: 8mm; max-width: 85mm; }
-.cert__partners img { display: block; max-height: 44.4mm; max-width: 72mm; width: auto; height: auto; }
+.cert__partners img { display: block; height: 30mm; width: auto; max-width: 72mm; object-fit: contain; object-position: right top; }
 
 /* main block is anchored above the signatures, so long content grows upwards */
 .cert__main { margin-top: auto; margin-bottom: 8mm; }
