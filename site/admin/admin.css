@@ -67,7 +67,10 @@ td input, td select { padding: 6px 8px; }
 .cert-scaler.revoked::after { content: "ВІДКЛИКАНО · REVOKED"; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-24deg); font-size: 54pt; font-weight: 700; color: rgba(179, 38, 30, .28); border: 6px solid rgba(179, 38, 30, .28); padding: 4mm 8mm; white-space: nowrap; pointer-events: none; }
 .cert-scaler .cert { margin: 0; }
 
+.print-host { display: none; }
 @media print {
+  body.printing-one > :not(.print-host) { display: none !important; }
+  body.printing-one .print-host { display: block; }
   body { background: #fff; }
   .noprint, .bar { display: none !important; }
   main { max-width: none; padding: 0; }
@@ -83,3 +86,4 @@ button.chip:hover { background: #eef3fd; }
 
 .handle { cursor: grab; font-size: 18px; line-height: 1; color: var(--muted); padding: 2px 4px; user-select: none; }
 .signer-card.dragover { outline: 2px dashed #0b57d0; outline-offset: 2px; }
+.right { text-align: right; white-space: nowrap; }

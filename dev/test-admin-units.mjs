@@ -124,3 +124,12 @@ test("signer text: no stray slash, no duplicates", () => {
   assert.ok(two.includes("Експерт / Expert"));
   assert.ok(r({ display: "en", name_en: "X", title_en: "Y", name_uk: "Ікс" }).includes('<p class="signer__name">X</p>'));
 });
+
+test("certificate title uses the holder name", async () => {
+  const { certificateTitle } = await import("../src/certificate/render.js");
+  assert.equal(certificateTitle({ id: "8NN8-PE7Q-XS7W", en: { name: "PETRO LUKʼYANENKO" } }), "Certificate Petro Lukʼyanenko");
+  assert.equal(certificateTitle({ en: { name: "ANNA-MARIA O'NEIL" } }, " · X"), "Certificate Anna-Maria O'neil · X");
+  assert.equal(certificateTitle({ id: "A", en: { name: 'BAD/NAME:"?' } }), "Certificate Bad Name");
+  assert.equal(certificateTitle({ id: "8NN8-PE7Q-XS7W", uk: { name: "ОЛЕНА КОВАЛЬ" } }), "Certificate Олена Коваль");
+  assert.ok(!/8NN8/.test(certificateTitle({ id: "8NN8-PE7Q-XS7W", en: { name: "X Y" } })));
+});

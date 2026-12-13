@@ -2,7 +2,7 @@
 // Texts coming from the database are only ever inserted with textContent or through the
 // escaping renderer, never as raw HTML.
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
-import { renderCertificate } from "./src/certificate/render.js";
+import { renderCertificate, certificateTitle } from "./src/certificate/render.js";
 
 const ID_RE = /^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/;
 const app = document.getElementById("app");
@@ -112,7 +112,7 @@ async function showCertificate(id) {
     return;
   }
 
-  document.title = `Certificate ${rec.id} · Smart People Business School`;
+  document.title = certificateTitle(rec.snapshot, " · Smart People Business School");
   const logoSvg = await loadLogo();
   const holder = el("div", { class: "cert-scaler" });
   const viewport = el("div", { class: "cert-viewport" }, holder);

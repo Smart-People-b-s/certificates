@@ -97,6 +97,17 @@ function renderEFooter(s) {
   );
 }
 
+/** "PETRO LUK'YANENKO" -> "Petro Luk'yanenko" (the browser uses the page title as the PDF file name). */
+function titleCase(str) {
+  return String(str).toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+}
+
+/** Page title / PDF file name: the holder's name, not the technical ID. Characters illegal in file names are dropped. */
+export function certificateTitle(snapshot, suffix = "") {
+  const raw = String(snapshot?.en?.name || snapshot?.uk?.name || snapshot?.id || "").replace(/[\\/:*?"<>|\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+  return `Certificate ${titleCase(raw)}`.trim() + suffix;
+}
+
 /**
  * @param {object} snapshot  see docs/SPEC.md, section 4
  * @param {{logoSvg?: string, electronic?: boolean}} opts  logoSvg is trusted markup from the theme

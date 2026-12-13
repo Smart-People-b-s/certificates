@@ -1,5 +1,5 @@
 // Small DOM helpers shared by the admin views. Text always goes in through textContent.
-import { renderCertificate } from "../src/certificate/render.js";
+import { renderCertificate, certificateTitle } from "../src/certificate/render.js";
 
 export function h(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -53,6 +53,24 @@ export function download(filename, content, mime) {
 
 let logoPromise;
 export const loadLogo = () => (logoPromise ??= fetch("../src/themes/smartpeople-logo.svg").then((r) => (r.ok ? r.text() : "")).catch(() => ""));
+
+/**
+ * Prints one certificate (the browser's "Save as PDF") without opening its page:
+ * renders it into a print-only host, hides the rest of the page, names the file after the holder.
+ */
+export function printSnapshot(snapshot, { logoSvg = "" } = {}) {
+  const host = h("div", { class: "print-host" }, h("div", { class: "cert-scaler" }));
+  host.firstChild.innerHTML = renderCertificate(snapshot, { logoSvg, electronic: true }); // renderer escapes all values
+  document.body.append(host);
+  document.body.classList.add("printing-one");
+  const old = document.title;
+  document.title = certificateTitle(snapshot);
+  let done = false;
+  const cleanup = () => { if (done) return; done = true; host.remove(); document.body.classList.remove("printing-one"); document.title = old; };
+  addEventListener("afterprint", cleanup, { once: true });
+  setTimeout(cleanup, 60000); // safety net if the browser never fires afterprint
+  requestAnimationFrame(() => window.print());
+}
 
 /** A4 preview of a snapshot; keeps itself scaled to the width of its box. */
 export function previewBox(snapshot, { logoSvg, revoked = false } = {}) {

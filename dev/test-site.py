@@ -50,6 +50,7 @@ with sync_playwright() as p:
     check("lowercase path resolves via 404.html fallback", "дійсний" in page.inner_text(".status"))
     check("certificate rendered with the holder name", "ГЕННАДІЙ ІВАНЕНКО" in page.inner_text(".cert"))
     check("apikey header sent, private key not used", calls[-1][0].startswith("sb_publishable_"))
+    check("PDF file name = holder name, not ID", page.title() == "Certificate Hennadii Ivanenko · Smart People Business School")
     check("download button enabled for valid", page.locator("button:has-text('PDF')").is_enabled())
     page.screenshot(path=str(out / "site-valid-desktop.png"), full_page=True)
     pdf = out / "site-print.pdf"; page.pdf(path=str(pdf), format="A4", print_background=True, prefer_css_page_size=True)
