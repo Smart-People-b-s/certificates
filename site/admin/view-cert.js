@@ -25,7 +25,7 @@ export async function certView(id, ctx) {
     const copy = h("button", { class: "secondary", text: "Копіювати посилання", onclick: async () => { const ok = await copyText(url); flash(ok ? "ok" : "err", ok ? "Посилання скопійовано" : "Не вдалося скопіювати"); } });
     const print = h("button", {
       class: "secondary", text: "Завантажити PDF", disabled: c.status !== "valid",
-      onclick: () => { const t = document.title; document.title = certificateTitle(c.snapshot); window.print(); setTimeout(() => (document.title = t), 500); },
+      onclick: () => { const t = document.title; document.title = certificateTitle(c.snapshot, " · Smart People Business School"); window.print(); setTimeout(() => (document.title = t), 500); },
     });
     const open = h("a", { class: "btn secondary", href: url, target: "_blank", rel: "noopener", text: "Відкрити публічну сторінку" });
     const actions = h("div", { class: "actions noprint" }, copy, print, open);

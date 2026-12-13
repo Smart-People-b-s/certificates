@@ -64,7 +64,7 @@ export function printSnapshot(snapshot, { logoSvg = "" } = {}) {
   document.body.append(host);
   document.body.classList.add("printing-one");
   const old = document.title;
-  document.title = certificateTitle(snapshot);
+  document.title = certificateTitle(snapshot, " · Smart People Business School");
   let done = false;
   const cleanup = () => { if (done) return; done = true; host.remove(); document.body.classList.remove("printing-one"); document.title = old; };
   addEventListener("afterprint", cleanup, { once: true });
